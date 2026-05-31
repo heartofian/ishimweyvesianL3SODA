@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Canvas + SVG Example (Different SVG Color)</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; background-color: #f0f0f0; margin: 0; padding: 20px; }
+        h1 { color: #333; }
+        canvas { background-color: #fff; border: 2px solid #000; display: block; margin: 20px auto; }
+        svg { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Canvas Animation + SVG Logo (Different Color)</h1>
+    <canvas id="myCanvas" width="500" height="300"></canvas>
+    <svg width="200" height="200">
+        <circle cx="100" cy="100" r="80" fill="lightgreen" stroke="green" stroke-width="4" />
+        <text x="100" y="115" font-size="20" text-anchor="middle" fill="darkgreen">MyLogo</text>
+    </svg>
+    <script>
+        var canvas = document.getElementById('myCanvas');
+        var ctx = canvas.getContext('2d');
+        var x = 50, y = 150, dx = 2, radius = 20;
+        function drawBall() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fillStyle = "red";
+            ctx.fill();
+            ctx.closePath();
+            x += dx;
+            if (x + radius > canvas.width || x - radius < 0) { dx = -dx; }
+            requestAnimationFrame(drawBall);
+        }
+        drawBall();
+    </script>
+</body>
+</html>

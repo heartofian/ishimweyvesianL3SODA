@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Brick Breaker Game 🎵 🧱</title>
+    <style>
+        body { background: #111; color: #fff; text-align: center; font-family: Arial, sans-serif; margin: 0; }
+        h1 { margin-top: 20px; }
+        canvas { background: #000; display: block; margin: 20px auto; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+    <h1>Brick Breaker 🎵 🧱</h1>
+    <canvas id="gameCanvas" width="480" height="320"></canvas>
+    <audio id="bgMusic" src="https://freesound.org/data/previews/250/250629_4486188-lq.mp3" loop></audio>
+    <audio id="hitSound" src="https://freesound.org/data/previews/82/82583_1022654-lq.mp3"></audio>
+    <script>
+        const canvas = document.getElementById("gameCanvas"), ctx = canvas.getContext("2d");
+        const hitSound = document.getElementById("hitSound"), bgMusic = document.getElementById("bgMusic");
+        let ballRadius = 8, x = canvas.width/2, y = canvas.height-30, dx = 2, dy = -2, score = 0, level = 1;
+        let paddleWidth = 75, paddleX = (canvas.width-paddleWidth)/2, rightPressed = false, leftPressed = false;
+        let bricks = [], brickRowCount = 5, brickColumnCount = 7, brickWidth = 55, brickHeight = 20, brickPadding = 10, brickOffsetTop = 30, brickOffsetLeft = 35;
+        function initBricks() { for(let c=0; c<brickColumnCount; c++) { bricks[c] = []; for(let r=0; r<brickRowCount; r++) bricks[c][r] = { x: 0, y: 0, status: 1 }; } }
+        initBricks();
+        document.addEventListener("keydown", (e) => { if(e.key == "Right" || e.key == "ArrowRight") rightPressed = true; else if(e.key == "Left" || e.key == "ArrowLeft") leftPressed = true; });
+        document.addEventListener("keyup", (e) => { if(e.key == "Right" || e.key == "ArrowRight") rightPressed = false; else if(e.key == "Left" || e.key == "ArrowLeft") leftPressed = false; });
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for(let c=0; c<brickColumnCount; c++) {
+                for(let r=0; r<brickRowCount; r++) {
+                    if(bricks[c][r].status == 1) {
+                        let bX = (c*(brickWidth+10))+35, bY = (r*(brickHeight+10))+30;
+                        bricks[c][r].x = bX; bricks[c][r].y = bY;
+                        ctx.beginPath(); ctx.rect(bX, bY, brickWidth, brickHeight);
+                        ctx.fillStyle = ["#ff4d4d", "#ff9933", "#ffff66", "#66ff66", "#66ccff"][r];
+                        ctx.fill(); ctx.closePath();
+                        if(x > bX && x < bX+brickWidth && y > bY && y < bY+brickHeight) { dy = -dy; bricks[c][r].status = 0; score++; hitSound.play(); if(score % 5 === 0) { dx *= 1.1; dy *= 1.1; } }
+                    }
+                }
+            }
+            ctx.beginPath(); ctx.arc(x, y, ballRadius, 0, Math.PI*2); ctx.fillStyle = "#00ff00"; ctx.fill(); ctx.closePath();
+            ctx.beginPath(); ctx.rect(paddleX, canvas.height-10, paddleWidth, 10); ctx.fillStyle = "#00ff00"; ctx.fill(); ctx.closePath();
+            if(x + dx > canvas.width-ballRadius || x + dx < ballRadius) { dx = -dx; hitSound.play(); }
+            if(y + dy < ballRadius) { dy = -dy; hitSound.play(); } else if(y + dy > canvas.height-ballRadius) { if(x > paddleX && x < paddleX + paddleWidth) { dy = -dy; hitSound.play(); } else { location.reload(); } }
+            if(rightPressed && paddleX < canvas.width-paddleWidth) paddleX += 7; else if(leftPressed && paddleX > 0) paddleX -= 7;
+            x += dx; y += dy; bgMusic.play(); requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>

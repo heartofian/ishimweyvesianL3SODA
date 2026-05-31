@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Snake Animation</title>
+    <style>
+        body { background-color: #e0e0e0; text-align: center; margin: 0; padding: 20px; }
+        canvas { background-color: white; display: block; margin: 20px auto; border: 2px solid black; }
+    </style>
+</head>
+<body>
+    <h1>Canvas Snake Animation</h1>
+    <canvas id="snakeCanvas" width="500" height="500"></canvas>
+    <script>
+        var canvas = document.getElementById('snakeCanvas');
+        var ctx = canvas.getContext('2d');
+        var gridSize = 20, snake = [{x: 10, y: 10}], dx = 1, dy = 0, speed = 100;
+        document.addEventListener("keydown", function(e) {
+            if (e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -1; }
+            if (e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 1; }
+            if (e.key === "ArrowLeft" && dx === 0) { dx = -1; dy = 0; }
+            if (e.key === "ArrowRight" && dx === 0) { dx = 1; dy = 0; }
+        });
+        function gameLoop() {
+            const head = { x: snake.x + dx, y: snake.y + dy };
+            snake.unshift(head);
+            if (snake.length > 10) { snake.pop(); }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let part of snake) {
+                ctx.fillStyle = "green";
+                ctx.fillRect(part.x * gridSize, part.y * gridSize, gridSize - 2, gridSize - 2);
+            }
+            setTimeout(gameLoop, speed);
+        }
+        gameLoop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Snake Game (Upgraded)</title>
+    <style>
+        body { background-color: #121212; font-family: Arial, sans-serif; color: #ffffff; text-align: center; margin: 0; }
+        h1 { margin-top: 20px; font-size: 36px; }
+        #score { font-size: 24px; margin: 10px 0; }
+        canvas { background-color: #000; display: block; margin: 20px auto; border: 3px solid #00ff00; }
+    </style>
+</head>
+<body>
+    <h1>Snake Game 🐍</h1>
+    <div id="score">Score: 0</div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const grid = 20;
+        let count = 0, score = 0, snake = { x: 160, y: 160, cells: [], maxCells: 4 }, dx = grid, dy = 0, food = { x: 320, y: 320 };
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowLeft' && dx === 0) { dx = -grid; dy = 0; }
+            else if (e.key === 'ArrowUp' && dy === 0) { dy = -grid; dx = 0; }
+            else if (e.key === 'ArrowRight' && dx === 0) { dx = grid; dy = 0; }
+            else if (e.key === 'ArrowDown' && dy === 0) { dy = grid; dx = 0; }
+        });
+        function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min)) + min; }
+        function loop() {
+            requestAnimationFrame(loop);
+            if (++count < 10) return;
+            count = 0;
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            snake.x += dx; snake.y += dy;
+            if (snake.x < 0) snake.x = canvas.width - grid;
+            else if (snake.x >= canvas.width) snake.x = 0;
+            if (snake.y < 0) snake.y = canvas.height - grid;
+            else if (snake.y >= canvas.height) snake.y = 0;
+            snake.cells.unshift({x: snake.x, y: snake.y});
+            if (snake.cells.length > snake.maxCells) snake.cells.pop();
+            ctx.fillStyle = 'red'; ctx.fillRect(food.x, food.y, grid-1, grid-1);
+            ctx.fillStyle = 'lime';
+            snake.cells.forEach(function(cell, index) {
+                ctx.fillRect(cell.x, cell.y, grid-1, grid-1);
+                if (cell.x === food.x && cell.y === food.y) {
+                    snake.maxCells++; score += 10;
+                    document.getElementById('score').innerText = 'Score: ' + score;
+                    food.x = getRandomInt(0, canvas.width / grid) * grid;
+                    food.y = getRandomInt(0, canvas.height / grid) * grid;
+                }
+                for (let i = index + 1; i < snake.cells.length; i++) {
+                    if (cell.x === snake.cells[i].x && cell.y === snake.cells[i].y) { location.reload(); }
+                }
+            });
+        }
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
